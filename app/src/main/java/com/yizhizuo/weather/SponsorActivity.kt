@@ -12,11 +12,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatButton
 import android.view.LayoutInflater
 
-class SponsorActivity : AppCompatActivity() {
+class SponsorActivity : BaseActivity() {
 
     private companion object {
         const val CH_WECHAT = "wechat"

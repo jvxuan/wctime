@@ -4,10 +4,9 @@ import android.os.Bundle
 import android.text.Html
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 
 /** 隐私政策正文（对齐 H5 PRIVACY 三语章节）。 */
-class PolicyActivity : AppCompatActivity() {
+class PolicyActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

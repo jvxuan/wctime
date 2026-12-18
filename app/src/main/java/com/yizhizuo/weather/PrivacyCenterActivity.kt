@@ -6,11 +6,10 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
-class PrivacyCenterActivity : AppCompatActivity() {
+class PrivacyCenterActivity : BaseActivity() {
 
     private lateinit var radioOn: ImageView
     private lateinit var radioOff: ImageView
