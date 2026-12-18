@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/panel"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <TextView
+            android:id="@+id/top_title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textColor="@color/text"
+            android:text="@string/nav_wx" />
+
+        <ImageButton
+            android:id="@+id/btn_top_city"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@android:color/transparent"
+            android:src="@drawable/ic_grid"
+            android:visibility="gone"
+            android:contentDescription="city" />
+
+        <ImageButton
+            android:id="@+id/btn_top_event"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@android:color/transparent"
+            android:src="@drawable/ic_cal_event"
+            android:visibility="gone"
+            android:contentDescription="events" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:id="@+id/wx_pane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <include layout="@layout/pane_weather" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/cal_pane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <include layout="@layout/pane_cal" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/time_pane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <include layout="@layout/pane_time" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/settings_pane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <include layout="@layout/pane_settings" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:elevation="0dp"
+        app:elevation="0dp"
+        app:itemBackground="@android:color/transparent"
+        app:itemIconTint="@null"
+        app:itemTextColor="@color/nav_tint"
+        app:labelVisibilityMode="labeled"
+        app:itemTextAppearanceInactive="@style/NavLabel"
+        app:itemTextAppearanceActive="@style/NavLabelActive"
+        app:itemIconPadding="0dp"
+        app:itemIconSize="24dp"
+        app:itemPaddingTop="6dp"
+        app:itemPaddingBottom="14dp"
+        app:menu="@menu/bottom_menu" />
+</LinearLayout>

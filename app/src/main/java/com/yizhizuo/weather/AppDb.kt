@@ -1,0 +1,28 @@
+package com.yizhizuo.weather
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+@Database(entities = [EventEntity::class], version = 1, exportSchema = false)
+abstract class AppDb : RoomDatabase() {
+    abstract fun eventDao(): EventDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDb? = null
+
+        fun get(context: Context): AppDb =
+            INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDb::class.java,
+                    "wct.db"
+                )
+                    // M1 无线上数据，结构变更后销毁重建即可。
+                    .fallbackToDestructiveMigration()
+                    .build().also { INSTANCE = it }
+            }
+    }
+}

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WCtime</string>
+    <string name="nav_wx">天气</string>
+    <string name="nav_cal">日历</string>
+    <string name="nav_time">时间</string>
+    <string name="nav_settings">设置</string>
+    <string name="placeholder_wx">天气实况与 15 天预报</string>
+    <string name="placeholder_cal">日历标注与农历节日</string>
+    <string name="placeholder_time">世界时钟与多时区时间</string>
+    <string name="placeholder_settings">开发中..</string>
+    <string name="about">关于</string>
+    <string name="about_desc">一款日常气象工具\n天气实况 / 日历标注 / 世界时钟\n一屏掌握，离线可用</string>
+    <string name="about_note">（数据保存在本机，离线可用）</string>
+    <string name="about_meta">开源仓库：github.com/jvxuan/wctime</string>
+    <string name="about_author">作者: JV</string>
+    <string name="about_author_bio">一个\n有点完美主义、有点偏执狂\n重视细节、重视审美\n重视交互与体验\n的\n全栈开发者</string>
+    <string name="about_email">jvxuan@gmail.com</string>
+    <string name="about_check_update">检查更新</string>
+    <string name="about_up_to_date">（已是最新版本）</string>
+    <string name="coming_soon">敬请期待</string>
+    <string name="high">最高</string>
+    <string name="low">最低</string>
+    <string name="wx_today">今日天气</string>
+    <string name="today">今天</string>
+    <string name="wx_type_sunny">晴</string>
+    <string name="wx_type_cloudy">多云</string>
+    <string name="wx_type_overcast">阴</string>
+    <string name="wx_type_rain">雨</string>
+    <string name="wx_type_storm">雷阵雨</string>
+    <string name="wx_type_snow">雪</string>
+    <string name="wx_loading">天气加载中…</string>
+    <string name="wx_fail">天气数据暂时不可用，请稍后再试。</string>
+    <string name="hour_title">24 小时预报</string>
+    <string name="day_title">未来 15 天</string>
+    <string name="week_sun">日</string>
+    <string name="week_mon">一</string>
+    <string name="week_tue">二</string>
+    <string name="week_wed">三</string>
+    <string name="week_thu">四</string>
+    <string name="week_fri">五</string>
+    <string name="week_sat">六</string>
+
+    <string name="brand">WCtime</string>
+    <string name="week_prefix">星期</string>
+
+    <string name="lang">语言</string>
+    <string name="lang_zh">简体</string>
+    <string name="lang_zh_tw">繁體</string>
+    <string name="lang_en">English</string>
+
+    <string name="backup">数据备份</string>
+    <string name="export_all">导出全部数据</string>
+    <string name="import_all">导入备份</string>
+    <string name="export_btn">导出</string>
+    <string name="import_btn">导入</string>
+    <string name="cloud_sync">同步到云端</string>
+    <string name="dev_soon">开发中..</string>
+
+    <string name="sponsor">赞助支持</string>
+    <string name="privacy_center">隐私保护</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">Version</string>
+
+    <string name="analytics">信息收集</string>
+    <string name="analytics_on">开启</string>
+    <string name="analytics_off">关闭</string>
+    <string name="analytics_toast_on">已开启信息收集</string>
+    <string name="analytics_toast_off">已关闭信息收集</string>
+    <string name="analytics_on_desc">仅上传匿名设备与版本信息：系统版本、语言、应用版本等；不记录用户使用行为与信息，还有页面访问与条目数量，也不含任何条目文字。</string>
+    <string name="analytics_off_desc">不上报任何数据，仅保存在本机。</string>
+
+    <string name="city_wx">天气城市</string>
+    <string name="city_clock">时钟城市</string>
+    <string name="add">添加</string>
+    <string name="city_ph">输入城市名</string>
+    <string name="city_pick">选择城市</string>
+    <string name="city_empty">还没有城市，先添加一个</string>
+    <string name="city_dup">城市已存在</string>
+    <string name="done">完成</string>
+    <string name="rename_title">重命名城市</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+    <string name="city_rename_ph">输入新的城市名</string>
+    <string name="name_empty">名称不能为空</string>
+    <string name="renamed">已重命名</string>
+    <string name="saved">已保存</string>
+    <string name="cleared">已删除</string>
+    <string name="imported">导入成功</string>
+    <string name="bad_file">文件格式不正确</string>
+
+    <string name="event_manage">日期标注</string>
+    <string name="ev_add">添加标注</string>
+    <string name="ev_edit">编辑标注</string>
+    <string name="ev_title">标题</string>
+    <string name="ev_note">介绍</string>
+    <string name="ev_date">日期</string>
+    <string name="ev_repeat">每年重复</string>
+    <string name="ev_repeat_short">每年</string>
+    <string name="ev_type">历法</string>
+    <string name="ev_solar">新历</string>
+    <string name="ev_lunar">农历</string>
+    <string name="ev_fest">节日</string>
+    <string name="ev_empty">还没有标注日期</string>
+    <string name="ev_title_empty">请填写标题</string>
+    <string name="ev_date_empty">请选择日期</string>
+    <string name="ev_date_invalid">日期不正确，请检查年月日</string>
+    <string name="ev_saved">已保存</string>
+    <string name="ev_deleted">已删除</string>
+    <string name="day_past">已过 %1$d 天</string>
+    <string name="day_future">还有 %1$d 天</string>
+
+    <string name="sponsor_wechat">微信</string>
+    <string name="sponsor_alipay">支付宝</string>
+    <string name="sponsor_international">国际</string>
+    <string name="sponsor_paypal">PayPal</string>
+    <string name="sponsor_kofi">Ko-fi</string>
+    <string name="sponsor_empty">该渠道收款方式待补充</string>
+    <string name="sponsor_copy">复制</string>
+    <string name="sponsor_copied">已复制</string>
+    <string name="sponsor_thanks_main">感谢你使用 WCtime，若觉得有帮助，</string>
+    <string name="sponsor_thanks_cta">欢迎请作者喝杯咖啡 ☕</string>
+</resources>
