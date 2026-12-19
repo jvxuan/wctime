@@ -45,15 +45,22 @@ class WeatherRepository {
         val hCode = h.optJSONArray("weather_code")
         val hourly = mutableListOf<WxHourly>()
         val nowMs = System.currentTimeMillis()
+        // Open-Meteo 在 timezone=auto 时按城市当地时区返回时间，用其偏移解析，
+        // 不能用手机系统时区，否则跨时区城市的“当前小时”会错位。
+        val offsetSec = wj.optInt("utc_offset_seconds", 0)
+        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone(gmtOffsetId(offsetSec))
+        }
+        // 高亮列：落在当前整点小时内的那条；若当前小时已被过滤（分钟>=30），回退首列。
+        var hourHighlight = 0
         if (hTimes != null && hTemp != null && hCode != null) {
-            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
-                timeZone = TimeZone.getDefault()
-            }
             for (i in 0 until hTimes.length()) {
                 if (hourly.size >= 24) break
                 val t = hTimes.optString(i)
                 val tMs = runCatching { fmt.parse(t)?.time ?: 0L }.getOrDefault(0L)
                 if (tMs < nowMs - 30 * 60_000L) continue
+                val addedIdx = hourly.size
+                if (tMs <= nowMs && nowMs < tMs + 3600_000L) hourHighlight = addedIdx
                 hourly.add(
                     WxHourly(
                         time = t.substringAfter('T').take(5),
@@ -63,6 +70,8 @@ class WeatherRepository {
                 )
             }
         }
+        if (hourly.isEmpty()) hourHighlight = 0
+        else hourHighlight = hourHighlight.coerceIn(0, hourly.size - 1)
 
         val dTimes = d.optJSONArray("time")
         val dCode = d.optJSONArray("weather_code")
@@ -88,8 +97,15 @@ class WeatherRepository {
             high = if (dMax != null && dMax.length() > 0) dMax.optDouble(0, Double.NaN) else null,
             low = if (dMin != null && dMin.length() > 0) dMin.optDouble(0, Double.NaN) else null,
             hourly = hourly,
-            daily = daily
+            daily = daily,
+            hourHighlight = hourHighlight
         )
+    }
+
+    private fun gmtOffsetId(offsetSec: Int): String {
+        val sign = if (offsetSec >= 0) "+" else "-"
+        val a = kotlin.math.abs(offsetSec)
+        return "GMT$sign%02d:%02d".format(a / 3600, (a % 3600) / 60)
     }
 
     private fun getJson(url: String): JSONObject {

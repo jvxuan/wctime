@@ -188,10 +188,8 @@ class WeatherController(
     private fun renderHourly(r: WxResult) {
         hourlyBox.removeAllViews()
         val temps = mutableListOf<Double>()
-        // 当前时段：按当前小时匹配；匹配不到（跨天/边界）回退首列。
-        val curHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val nowIdx = r.hourly.indexOfFirst { it.time.take(2).toIntOrNull() == curHour }
-        val highlightIdx = if (nowIdx >= 0) nowIdx else 0
+        // 当前/最近时段下标由数据层按城市时区与当前时间统一计算。
+        val highlightIdx = r.hourHighlight
         r.hourly.forEachIndexed { idx, h ->
             val col = column(width = 50).apply {
                 if (idx == highlightIdx) setBackgroundResource(R.drawable.bg_hour_pill)

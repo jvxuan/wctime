@@ -22,5 +22,7 @@ data class WxResult(
     val high: Double?,
     val low: Double?,
     val hourly: List<WxHourly>,
-    val daily: List<WxDaily>
+    val daily: List<WxDaily>,
+    /** 24h 列表中代表“当前/最近时段”的列下标。 */
+    val hourHighlight: Int = 0
 )
