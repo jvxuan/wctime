@@ -100,8 +100,6 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:gravity="center"
-                        android:paddingStart="1dp"
-                        android:paddingEnd="1dp"
                         android:layout_marginStart="4dp">
 
                         <ImageView
