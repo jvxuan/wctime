@@ -131,8 +131,6 @@ class CalController(
                 evts.isNotEmpty() -> evts[0].title
                 solarFest.isNotEmpty() -> Lunar.festLabel(solarFest, en)
                 lunarFest.isNotEmpty() -> Lunar.festLabel(lunarFest, en)
-                // 英文环境不显示中文农历日名（初一/廿一等），无节日时留空保持格子高度。
-                en -> ""
                 else -> Lunar.cellLabel(lunar)
             }
             val important = evts.isNotEmpty() || solarFest.isNotEmpty() || lunarFest.isNotEmpty()
@@ -206,11 +204,11 @@ class CalController(
         val pd = parseKey(selectedKey)
         val y = pd.get(Calendar.YEAR); val m = pd.get(Calendar.MONTH) + 1; val d = pd.get(Calendar.DAY_OF_MONTH)
         val lunar = Lunar.solar2lunar(y, m, d)
-        val isZh = LangPrefs.current != LangPrefs.KEY_EN
+        val en = LangPrefs.current == LangPrefs.KEY_EN
 
         val dateStr = "%04d/%02d/%02d".format(y, m, d)
         val weekStr = weekName(pd)
-        val lunarStr = if (isZh) Lunar.shortName(lunar) else ""
+        val lunarStr = Lunar.shortName(lunar)
         val dateTv = TextView(ctx).apply {
             text = dateStr
             gravity = Gravity.CENTER
@@ -233,26 +231,24 @@ class CalController(
         }
         titleBox.addView(dateTv)
         titleBox.addView(weekTv)
-        if (isZh) {
-            titleBox.addView(TextView(ctx).apply {
-                text = lunarStr
-                gravity = Gravity.CENTER
-                textSize = 13f
-                setTextColor(ctx.getColor(R.color.muted))
-            })
-        }
+        titleBox.addView(TextView(ctx).apply {
+            text = lunarStr
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setTextColor(ctx.getColor(R.color.muted))
+        })
 
         val solarFest = Lunar.solarFestival(m, d)
         val lunarFest = Lunar.lunarFestival(lunar)
         val festZh = if (solarFest.isNotEmpty()) solarFest else lunarFest
-        val fest = Lunar.festLabel(festZh, !isZh)
+        val fest = Lunar.festLabel(festZh, en)
         val evts = eventsOnDate(pd)
 
         if (fest.isNotEmpty() || evts.isNotEmpty()) {
             val maxW = maxOf(
                 measureW(dateStr, 14f),
                 measureW(weekStr, 13f),
-                if (isZh) measureW(lunarStr, 13f) else 0
+                measureW(lunarStr, 13f)
             )
             val sep = View(ctx).apply {
                 setBackgroundColor(ctx.getColor(R.color.div_soft))
@@ -329,7 +325,7 @@ class CalController(
         if (selectedKey != keyOf(now)) {
             val todayCal = Calendar.getInstance()
             val base = "${ctx.getString(R.string.today)}: ${fmtDate(keyOf(todayCal))}"
-            todayRef.text = if (isZh) "$base ${Lunar.shortName(Lunar.solar2lunar(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)))}" else base
+            todayRef.text = "$base ${Lunar.shortName(Lunar.solar2lunar(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)))}"
             todayRef.visibility = View.VISIBLE
             val diffDays = Math.round((pd.timeInMillis - todayCal.timeInMillis) / 86400000.0)
             when {
