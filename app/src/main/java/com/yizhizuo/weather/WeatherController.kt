@@ -222,8 +222,6 @@ class WeatherController(
         r.daily.forEach { d ->
             val isToday = d.date == today
             val col = column(width = 50).apply {
-                if (isToday) setBackgroundResource(R.drawable.bg_hour_pill)
-                setPadding(0, dp(8), 0, dp(8))
                 (layoutParams as LinearLayout.LayoutParams).apply {
                     marginStart = dp(1)
                     marginEnd = dp(1)
