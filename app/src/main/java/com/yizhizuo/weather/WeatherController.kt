@@ -188,11 +188,11 @@ class WeatherController(
     private fun renderHourly(r: WxResult) {
         hourlyBox.removeAllViews()
         val temps = mutableListOf<Double>()
-        r.hourly.forEach { h ->
-            val col = column(width = 48).apply {
-                setBackgroundResource(R.drawable.bg_hour_pill)
+        r.hourly.forEachIndexed { idx, h ->
+            val col = column(width = 50).apply {
+                // 列表从当前小时起，仅首列（当前时段）显示浅主色胶囊；列间距 0。
+                if (idx == 0) setBackgroundResource(R.drawable.bg_hour_pill)
                 setPadding(0, dp(8), 0, dp(8))
-                (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(4)
             }
             col.addView(label(h.time, 12f, R.color.muted))
             col.addView(iconView(typeIconRes(h.type), 28))
@@ -213,8 +213,8 @@ class WeatherController(
         val highs = mutableListOf<Double>()
         val lows = mutableListOf<Double>()
         r.daily.forEach { d ->
-            val col = column(width = 48)
-            val lowCol = column(width = 48)
+            val col = column(width = 50)
+            val lowCol = column(width = 50)
             val isToday = d.date == today
             runCatching {
                 SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(d.date)?.let { mdCal.time = it }
