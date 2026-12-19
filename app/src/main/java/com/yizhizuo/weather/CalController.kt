@@ -208,7 +208,6 @@ class CalController(
 
         val dateStr = "%04d/%02d/%02d".format(y, m, d)
         val weekStr = weekName(pd)
-        val lunarStr = Lunar.shortName(lunar)
         val dateTv = TextView(ctx).apply {
             text = dateStr
             gravity = Gravity.CENTER
@@ -231,12 +230,6 @@ class CalController(
         }
         titleBox.addView(dateTv)
         titleBox.addView(weekTv)
-        titleBox.addView(TextView(ctx).apply {
-            text = lunarStr
-            gravity = Gravity.CENTER
-            textSize = 13f
-            setTextColor(ctx.getColor(R.color.muted))
-        })
 
         val solarFest = Lunar.solarFestival(m, d)
         val lunarFest = Lunar.lunarFestival(lunar)
@@ -247,8 +240,7 @@ class CalController(
         if (fest.isNotEmpty() || evts.isNotEmpty()) {
             val maxW = maxOf(
                 measureW(dateStr, 14f),
-                measureW(weekStr, 13f),
-                measureW(lunarStr, 13f)
+                measureW(weekStr, 13f)
             )
             val sep = View(ctx).apply {
                 setBackgroundColor(ctx.getColor(R.color.div_soft))
@@ -325,7 +317,7 @@ class CalController(
         if (selectedKey != keyOf(now)) {
             val todayCal = Calendar.getInstance()
             val base = "${ctx.getString(R.string.today)}: ${fmtDate(keyOf(todayCal))}"
-            todayRef.text = "$base ${Lunar.shortName(Lunar.solar2lunar(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH)))}"
+            todayRef.text = base
             todayRef.visibility = View.VISIBLE
             val diffDays = Math.round((pd.timeInMillis - todayCal.timeInMillis) / 86400000.0)
             when {

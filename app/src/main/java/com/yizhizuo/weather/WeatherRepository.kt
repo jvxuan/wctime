@@ -47,7 +47,7 @@ class WeatherRepository {
         val nowMs = System.currentTimeMillis()
         if (hTimes != null && hTemp != null && hCode != null) {
             val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("UTC")
+                timeZone = TimeZone.getDefault()
             }
             for (i in 0 until hTimes.length()) {
                 if (hourly.size >= 24) break

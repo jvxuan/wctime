@@ -182,15 +182,19 @@ class WeatherController(
         setImageResource(res)
         layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
         scaleType = ImageView.ScaleType.CENTER_INSIDE
-        setPadding(0, 3, 0, 3)
+        setPadding(0, 2, 0, 2)
     }
 
     private fun renderHourly(r: WxResult) {
         hourlyBox.removeAllViews()
         val temps = mutableListOf<Double>()
-        r.hourly.forEach { h ->
+        // 当前时段：按当前小时匹配；匹配不到（跨天/边界）回退首列。
+        val curHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val nowIdx = r.hourly.indexOfFirst { it.time.take(2).toIntOrNull() == curHour }
+        val highlightIdx = if (nowIdx >= 0) nowIdx else 0
+        r.hourly.forEachIndexed { idx, h ->
             val col = column(width = 50).apply {
-                setBackgroundResource(R.drawable.bg_hour_pill)
+                if (idx == highlightIdx) setBackgroundResource(R.drawable.bg_hour_pill)
                 setPadding(0, dp(8), 0, dp(8))
                 (layoutParams as LinearLayout.LayoutParams).apply {
                     marginStart = dp(1)
@@ -200,7 +204,7 @@ class WeatherController(
             col.addView(label(h.time, 12f, R.color.muted))
             col.addView(iconView(typeIconRes(h.type), 28))
             col.addView(centerText(typeLabel(h.type), 11f, R.color.muted))
-            col.addView(centerText(fmtTemp(h.temp), 13f, R.color.brand))
+            col.addView(centerText(fmtTemp(h.temp), 13f, R.color.brand, topMargin = 3))
             hourlyBox.addView(col)
             h.temp.takeIf { !it.isNaN() }?.let { temps.add(it) }
         }
@@ -236,7 +240,7 @@ class WeatherController(
             col.addView(centerText(mdFmt.format(mdCal.time), 11f, R.color.muted))
             col.addView(iconView(typeIconRes(d.type), 28))
             col.addView(centerText(typeLabel(d.type), 11f, R.color.muted))
-            col.addView(centerText("${d.high.roundToInt()}°", 13f, R.color.brand))
+            col.addView(centerText("${d.high.roundToInt()}°", 13f, R.color.brand, topMargin = 3))
             lowCol.addView(centerText("${d.low.roundToInt()}°", 12f, R.color.muted))
             dailyBox.addView(col)
             dailyLowBox.addView(lowCol)
@@ -257,7 +261,7 @@ class WeatherController(
 
     private fun dp(v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
 
-    private fun centerText(text: String, size: Float, colorRes: Int = R.color.text, bold: Boolean = false): TextView {
+    private fun centerText(text: String, size: Float, colorRes: Int = R.color.text, bold: Boolean = false, topMargin: Int = 0): TextView {
         return TextView(ctx).apply {
             this.text = text
             textSize = size
@@ -266,6 +270,12 @@ class WeatherController(
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
             isSingleLine = true
             setPadding(0, 1, 0, 1)
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.topMargin = dp(topMargin)
+            layoutParams = lp
         }
     }
 
