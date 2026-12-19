@@ -90,9 +90,10 @@
                         android:layout_width="110dp"
                         android:layout_height="110dp"
                         android:gravity="center"
-                        android:padding="8dp"
+                        android:padding="4dp"
                         android:background="@drawable/bg_temp_circle"
-                        android:textSize="36sp"
+                        android:textSize="40sp"
+                        android:textStyle="normal"
                         android:textColor="@color/text" />
 
                     <LinearLayout
@@ -113,7 +114,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textSize="12sp"
-                            android:textColor="@color/brand" />
+                            android:textColor="@color/muted" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -128,7 +129,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textSize="13sp"
-                            android:textColor="@color/muted" />
+                            android:textColor="@color/brand" />
 
                         <TextView
                             android:id="@+id/wx_cur_low"
