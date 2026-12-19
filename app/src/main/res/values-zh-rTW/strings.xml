@@ -25,6 +25,7 @@
     <string name="low">最低</string>
     <string name="wx_today">今日天氣</string>
     <string name="today">今天</string>
+    <string name="today_is">今天是</string>
     <string name="wx_type_sunny">晴</string>
     <string name="wx_type_cloudy">多雲</string>
     <string name="wx_type_overcast">陰</string>

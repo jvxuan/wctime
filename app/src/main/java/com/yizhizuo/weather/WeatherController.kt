@@ -312,11 +312,12 @@ class WeatherController(
     /** 今日卡顶部日期：英文 Sat, Dec 19；中文 12月19日 周六。 */
     private fun todayLabel(): String {
         val now = Calendar.getInstance().time
-        return when (effLang()) {
-            LangPrefs.KEY_EN -> SimpleDateFormat("EEE, MMM d", Locale.ENGLISH).format(now)
-            LangPrefs.KEY_ZH_TW -> SimpleDateFormat("M月d日 EEE", Locale.TRADITIONAL_CHINESE).format(now)
-            else -> SimpleDateFormat("M月d日 EEE", Locale.SIMPLIFIED_CHINESE).format(now)
+        val datePart = when (effLang()) {
+            LangPrefs.KEY_EN -> SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH).format(now)
+            LangPrefs.KEY_ZH_TW -> SimpleDateFormat("yyyy年M月d日", Locale.TRADITIONAL_CHINESE).format(now)
+            else -> SimpleDateFormat("yyyy年M月d日", Locale.SIMPLIFIED_CHINESE).format(now)
         }
+        return "${ctx.getString(R.string.today_is)}: $datePart"
     }
 
     private fun weekLabel(date: String): String {

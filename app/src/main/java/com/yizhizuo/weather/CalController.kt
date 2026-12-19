@@ -206,7 +206,7 @@ class CalController(
         val lunar = Lunar.solar2lunar(y, m, d)
         val en = LangPrefs.current == LangPrefs.KEY_EN
 
-        val dateStr = "%04d/%02d/%02d".format(y, m, d)
+        val dateStr = localDateStr(pd)
         val weekStr = weekName(pd)
         val dateTv = TextView(ctx).apply {
             text = dateStr
@@ -316,7 +316,7 @@ class CalController(
         // 非今天时，详情下方显示今天参照日期与相差天数
         if (selectedKey != keyOf(now)) {
             val todayCal = Calendar.getInstance()
-            val base = "${ctx.getString(R.string.today)}: ${fmtDate(keyOf(todayCal))}"
+            val base = "${ctx.getString(R.string.today)}: ${localDateStr(todayCal)}"
             todayRef.text = base
             todayRef.visibility = View.VISIBLE
             val diffDays = Math.round((pd.timeInMillis - todayCal.timeInMillis) / 86400000.0)
@@ -374,7 +374,11 @@ class CalController(
         else ctx.getString(R.string.week_prefix) + ctx.getString(res)
     }
 
-    private fun fmtDate(key: String): String = key.replace("-", "/")
+    private fun localDateStr(cal: Calendar): String {
+        val en = LangPrefs.current == LangPrefs.KEY_EN
+        return if (en) SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH).format(cal.time)
+        else SimpleDateFormat("yyyy年M月d日", Locale.getDefault()).format(cal.time)
+    }
 
     companion object {
         fun keyOf(cal: Calendar): String =

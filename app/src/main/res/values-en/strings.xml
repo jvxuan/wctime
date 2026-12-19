@@ -25,6 +25,7 @@
     <string name="low">Low</string>
     <string name="wx_today">Today</string>
     <string name="today">Today</string>
+    <string name="today_is">Today</string>
     <string name="wx_type_sunny">Sunny</string>
     <string name="wx_type_cloudy">Cloudy</string>
     <string name="wx_type_overcast">Overcast</string>
