@@ -96,6 +96,7 @@ class CalController(
     private fun renderGrid() {
         title.text = "%04d/%02d".format(viewYear, viewMonth + 1)
         grid.removeAllViews()
+        val en = LangPrefs.current == LangPrefs.KEY_EN
 
         val first = Calendar.getInstance().apply { set(viewYear, viewMonth, 1) }
         val startOffset = (first.get(Calendar.DAY_OF_WEEK) + 6) % 7
@@ -128,8 +129,10 @@ class CalController(
 
             val sub = when {
                 evts.isNotEmpty() -> evts[0].title
-                solarFest.isNotEmpty() -> solarFest
-                lunarFest.isNotEmpty() -> lunarFest
+                solarFest.isNotEmpty() -> Lunar.festLabel(solarFest, en)
+                lunarFest.isNotEmpty() -> Lunar.festLabel(lunarFest, en)
+                // 英文环境不显示中文农历日名（初一/廿一等），无节日时留空保持格子高度。
+                en -> ""
                 else -> Lunar.cellLabel(lunar)
             }
             val important = evts.isNotEmpty() || solarFest.isNotEmpty() || lunarFest.isNotEmpty()
@@ -241,7 +244,8 @@ class CalController(
 
         val solarFest = Lunar.solarFestival(m, d)
         val lunarFest = Lunar.lunarFestival(lunar)
-        val fest = if (solarFest.isNotEmpty()) solarFest else lunarFest
+        val festZh = if (solarFest.isNotEmpty()) solarFest else lunarFest
+        val fest = Lunar.festLabel(festZh, !isZh)
         val evts = eventsOnDate(pd)
 
         if (fest.isNotEmpty() || evts.isNotEmpty()) {

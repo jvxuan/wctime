@@ -23,6 +23,8 @@ class AboutActivity : BaseActivity() {
         const val LATEST_API = "https://api.github.com/repos/jvxuan/wctime/releases/latest"
     }
 
+    private var checking = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_about)
@@ -65,12 +67,18 @@ class AboutActivity : BaseActivity() {
         }
     }
 
+    /** 点击后请求 GitHub latest Release：检查中显示进度；失败可点状态重试；成功后最新灰字 / 有新版显示版本号并跳 Releases。 */
     private fun checkLatest(btn: android.view.View, status: TextView) {
         val localVersion = try {
             packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         } catch (_: Exception) { "" }
-        if (localVersion.isBlank()) return
-        btn.isEnabled = false
+        if (localVersion.isBlank() || checking) return
+        checking = true
+        btn.visibility = android.view.View.GONE
+        status.visibility = android.view.View.VISIBLE
+        status.setOnClickListener(null)
+        status.setTextColor(getColor(R.color.muted))
+        status.text = getString(R.string.about_checking)
         lifecycleScope.launch {
             val remote = withContext(Dispatchers.IO) {
                 runCatching {
@@ -86,15 +94,19 @@ class AboutActivity : BaseActivity() {
                         .removePrefix("v").removePrefix("V").trim()
                 }.getOrNull()
             }
-            if (remote.isNullOrBlank()) { btn.isEnabled = true; return@launch }
-            btn.visibility = android.view.View.GONE
-            status.visibility = android.view.View.VISIBLE
+            checking = false
+            if (remote.isNullOrBlank()) {
+                status.text = getString(R.string.about_check_failed)
+                status.setTextColor(getColor(R.color.muted))
+                status.setOnClickListener { checkLatest(btn, status) }
+                return@launch
+            }
             if (compareVersion(localVersion, remote) >= 0) {
                 status.text = getString(R.string.about_up_to_date)
                 status.setTextColor(getColor(R.color.muted))
                 status.setOnClickListener(null)
             } else {
-                status.text = remote
+                status.text = "v$remote"
                 status.setTextColor(getColor(R.color.brand))
                 status.setOnClickListener {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }

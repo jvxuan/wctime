@@ -18,6 +18,8 @@
     <string name="about_email">jvxuan@gmail.com</string>
     <string name="about_check_update">檢查更新</string>
     <string name="about_up_to_date">（已是最新版本）</string>
+    <string name="about_checking">檢查中…</string>
+    <string name="about_check_failed">檢查失敗，點擊重試</string>
     <string name="coming_soon">敬請期待</string>
     <string name="high">最高</string>
     <string name="low">最低</string>

@@ -18,6 +18,8 @@
     <string name="about_email">jvxuan@gmail.com</string>
     <string name="about_check_update">Check for update</string>
     <string name="about_up_to_date">(Latest version)</string>
+    <string name="about_checking">Checking…</string>
+    <string name="about_check_failed">Check failed. Tap to retry</string>
     <string name="coming_soon">Coming soon</string>
     <string name="high">High</string>
     <string name="low">Low</string>

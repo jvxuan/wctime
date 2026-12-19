@@ -127,4 +127,35 @@ object Lunar {
     /** 详情卡完整农历短名，如「农历八月十五」。 */
     fun shortName(l: LunarDate): String =
         "农历" + MONTHS[l.lMonth - 1] + DAYS[l.lDay - 1]
+
+    /** 内置节日英文名（key 为中文节日名）；英文环境使用，未命中回退原名。 */
+    private val FESTIVAL_EN = mapOf(
+        "元旦" to "New Year's Day",
+        "情人节" to "Valentine's Day",
+        "妇女节" to "Women's Day",
+        "愚人节" to "April Fools' Day",
+        "劳动节" to "Labour Day",
+        "儿童节" to "Children's Day",
+        "建党节" to "CPC Founding Day",
+        "建军节" to "Army Day",
+        "教师节" to "Teachers' Day",
+        "国庆节" to "National Day",
+        "万圣节" to "Halloween",
+        "光棍节" to "Singles' Day",
+        "平安夜" to "Christmas Eve",
+        "圣诞节" to "Christmas",
+        "跨年夜" to "New Year's Eve",
+        "春节" to "Spring Festival",
+        "元宵" to "Lantern Festival",
+        "端午" to "Dragon Boat Festival",
+        "七夕" to "Qixi Festival",
+        "中秋" to "Mid-Autumn Festival",
+        "重阳" to "Double Ninth Festival",
+        "腊八" to "Laba Festival",
+        "除夕" to "Chinese New Year's Eve"
+    )
+
+    /** 按语言返回节日名：英文环境取映射，其余（含繁中）沿用原名。 */
+    fun festLabel(name: String, english: Boolean): String =
+        if (english) FESTIVAL_EN[name] ?: name else name
 }

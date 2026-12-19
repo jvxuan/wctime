@@ -30,6 +30,7 @@ class WeatherController(
     private val curEmoji: ImageView = root.findViewById(R.id.wx_cur_emoji)
     private val curTemp: TextView = root.findViewById(R.id.wx_cur_temp)
     private val curType: TextView = root.findViewById(R.id.wx_cur_type)
+    private val curDate: TextView = root.findViewById(R.id.wx_cur_date)
     private val curHigh: TextView = root.findViewById(R.id.wx_cur_high)
     private val curLow: TextView = root.findViewById(R.id.wx_cur_low)
     private val hourTitle: TextView = root.findViewById(R.id.wx_hour_title)
@@ -62,6 +63,7 @@ class WeatherController(
         curNext.setOnClickListener { cycleCity(1) }
         hourTitle.text = "${ctx.getString(R.string.hour_title)}:"
         dayTitle.text = "${ctx.getString(R.string.day_title)}:"
+        curDate.text = todayLabel()
         activity.lifecycleScope.launch {
             val (list, activeCity) = PrefsStore.loadWxCities(ctx)
             cities = list
@@ -187,7 +189,11 @@ class WeatherController(
         hourlyBox.removeAllViews()
         val temps = mutableListOf<Double>()
         r.hourly.forEach { h ->
-            val col = column(width = 47)
+            val col = column(width = 48).apply {
+                setBackgroundResource(R.drawable.bg_hour_pill)
+                setPadding(0, dp(8), 0, dp(8))
+                (layoutParams as LinearLayout.LayoutParams).marginEnd = dp(4)
+            }
             col.addView(label(h.time, 12f, R.color.muted))
             col.addView(iconView(typeIconRes(h.type), 28))
             col.addView(centerText(typeLabel(h.type), 11f, R.color.muted))
@@ -207,8 +213,8 @@ class WeatherController(
         val highs = mutableListOf<Double>()
         val lows = mutableListOf<Double>()
         r.daily.forEach { d ->
-            val col = column(width = 47)
-            val lowCol = column(width = 47)
+            val col = column(width = 48)
+            val lowCol = column(width = 48)
             val isToday = d.date == today
             runCatching {
                 SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(d.date)?.let { mdCal.time = it }
@@ -278,6 +284,16 @@ class WeatherController(
     private fun fmtTemp(t: Double?): String {
         if (t == null || t.isNaN()) return "--°"
         return "${t.roundToInt()}°"
+    }
+
+    /** 今日卡顶部日期：英文 Sat, Dec 19；中文 12月19日 周六。 */
+    private fun todayLabel(): String {
+        val now = Calendar.getInstance().time
+        return when (effLang()) {
+            LangPrefs.KEY_EN -> SimpleDateFormat("EEE, MMM d", Locale.ENGLISH).format(now)
+            LangPrefs.KEY_ZH_TW -> SimpleDateFormat("M月d日 EEE", Locale.TRADITIONAL_CHINESE).format(now)
+            else -> SimpleDateFormat("M月d日 EEE", Locale.SIMPLIFIED_CHINESE).format(now)
+        }
     }
 
     private fun weekLabel(date: String): String {
