@@ -220,9 +220,21 @@ class WeatherController(
         val highs = mutableListOf<Double>()
         val lows = mutableListOf<Double>()
         r.daily.forEach { d ->
-            val col = column(width = 50)
-            val lowCol = column(width = 50)
             val isToday = d.date == today
+            val col = column(width = 50).apply {
+                if (isToday) setBackgroundResource(R.drawable.bg_hour_pill)
+                setPadding(0, dp(8), 0, dp(8))
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    marginStart = dp(1)
+                    marginEnd = dp(1)
+                }
+            }
+            val lowCol = column(width = 50).apply {
+                (layoutParams as LinearLayout.LayoutParams).apply {
+                    marginStart = dp(1)
+                    marginEnd = dp(1)
+                }
+            }
             runCatching {
                 SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(d.date)?.let { mdCal.time = it }
             }
