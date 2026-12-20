@@ -78,6 +78,26 @@ class EventDialogManager(
             val row = android.view.LayoutInflater.from(ctx).inflate(R.layout.event_item, box, false)
             val titleTv = row.findViewById<TextView>(R.id.ev_title)
             titleTv.text = e.title
+
+            val date = if (e.repeat) "%02d/%02d".format(e.month, e.day)
+            else "%04d/%02d/%02d".format(e.year, e.month, e.day)
+            val type = ctx.getString(
+                if (e.calType == "lunar") R.string.ev_lunar else R.string.ev_solar
+            )
+            val meta = buildString {
+                append(type).append(" · ").append(date)
+                if (e.repeat) append(" · ").append(ctx.getString(R.string.ev_repeat_short))
+            }
+            row.findViewById<TextView>(R.id.ev_meta).text = meta
+
+            val noteTv = row.findViewById<TextView>(R.id.ev_note)
+            if (e.note.isNotBlank()) {
+                noteTv.text = e.note
+                noteTv.visibility = View.VISIBLE
+            } else {
+                noteTv.visibility = View.GONE
+            }
+
             row.findViewById<ImageButton>(R.id.ev_edit).setOnClickListener { openEdit(e) }
             row.findViewById<ImageButton>(R.id.ev_del).setOnClickListener {
                 activity.lifecycleScope.launch {
