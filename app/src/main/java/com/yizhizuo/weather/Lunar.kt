@@ -110,28 +110,59 @@ object Lunar {
     fun solarFestival(month: Int, day: Int): String =
         SOLAR_FESTIVALS["%02d-%02d".format(month, day)] ?: ""
 
-    /** 节气（目前精确计算冬至）；冬至按北京时间落在 12/21 或 12/22。 */
-    fun solarTerm(year: Int, month: Int, day: Int): String {
-        if (month == 12 && day == winterSolsticeDay(year)) return "冬至"
-        return ""
+    /** 二十四节气（按太阳视黄经，北京时间交节日）；key=M-d，按年缓存。 */
+    fun solarTerm(year: Int, month: Int, day: Int): String =
+        termMap(year)["$month-$day"] ?: ""
+
+    private data class Term(val approxMonth: Int, val approxDay: Int, val lon: Double, val zh: String)
+
+    // 近似交节日期仅用于圈定 ±4 天搜索窗口；真实日期由黄经求解。
+    private val TERMS = listOf(
+        Term(1, 6, 285.0, "小寒"), Term(1, 20, 300.0, "大寒"),
+        Term(2, 4, 315.0, "立春"), Term(2, 19, 330.0, "雨水"),
+        Term(3, 6, 345.0, "惊蛰"), Term(3, 21, 0.0, "春分"),
+        Term(4, 5, 15.0, "清明"), Term(4, 20, 30.0, "谷雨"),
+        Term(5, 6, 45.0, "立夏"), Term(5, 21, 60.0, "小满"),
+        Term(6, 6, 75.0, "芒种"), Term(6, 21, 90.0, "夏至"),
+        Term(7, 7, 105.0, "小暑"), Term(7, 23, 120.0, "大暑"),
+        Term(8, 8, 135.0, "立秋"), Term(8, 23, 150.0, "处暑"),
+        Term(9, 8, 165.0, "白露"), Term(9, 23, 180.0, "秋分"),
+        Term(10, 8, 195.0, "寒露"), Term(10, 23, 210.0, "霜降"),
+        Term(11, 7, 225.0, "立冬"), Term(11, 22, 240.0, "小雪"),
+        Term(12, 7, 255.0, "大雪"), Term(12, 22, 270.0, "冬至")
+    )
+
+    private const val DAY_MS = 86400000L
+    private val termCache = HashMap<Int, Map<String, String>>()
+
+    private fun termMap(year: Int): Map<String, String> {
+        termCache[year]?.let { return it }
+        val map = HashMap<String, String>()
+        for (t in TERMS) {
+            val center = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(year, t.approxMonth - 1, t.approxDay, 0, 0, 0)
+            }.timeInMillis
+            var lo = center - 4 * DAY_MS
+            var hi = center + 4 * DAY_MS
+            repeat(60) {
+                val mid = (lo + hi) / 2
+                if (angleDiff(sunLongitude(mid), t.lon) < 0) lo = mid else hi = mid
+            }
+            val bj = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                timeInMillis = (lo + hi) / 2 + 8 * 3600_000L
+            }
+            map["${bj.get(Calendar.MONTH) + 1}-${bj.get(Calendar.DAY_OF_MONTH)}"] = t.zh
+        }
+        termCache[year] = map
+        return map
     }
 
-    private val solsticeDayCache = HashMap<Int, Int>()
-
-    private fun winterSolsticeDay(year: Int): Int {
-        solsticeDayCache[year]?.let { return it }
-        // 冬至太阳视黄经为 270°；在 UTC 12/20–12/23 区间二分求解，再转北京时间取日。
-        var lo = utcMillis(year, 12, 20)
-        var hi = utcMillis(year, 12, 23)
-        repeat(70) {
-            val mid = (lo + hi) / 2
-            if (sunLongitude(mid) < 270.0) lo = mid else hi = mid
-        }
-        val c = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
-        c.timeInMillis = (lo + hi) / 2 + 8 * 3600_000L
-        val d = c.get(Calendar.DAY_OF_MONTH)
-        solsticeDayCache[year] = d
-        return d
+    /** 太阳黄经相对目标角的最短有向差，归一化到 (-180,180]；交节前为负、后为正。 */
+    private fun angleDiff(lon: Double, target: Double): Double {
+        var d = (lon - target) % 360.0
+        if (d < 0) d += 360.0
+        return if (d > 180.0) d - 360.0 else d
     }
 
     /** 给定毫秒时刻的太阳视黄经（低精度天文公式，精度足以判定节气日期）。 */
@@ -193,7 +224,18 @@ object Lunar {
         "重阳" to "Double Ninth Festival",
         "腊八" to "Laba Festival",
         "除夕" to "Chinese New Year's Eve",
-        "冬至" to "Winter Solstice"
+        "小寒" to "Minor Cold", "大寒" to "Major Cold",
+        "立春" to "Beginning of Spring", "雨水" to "Rain Water",
+        "惊蛰" to "Awakening of Insects", "春分" to "Spring Equinox",
+        "清明" to "Pure Brightness", "谷雨" to "Grain Rain",
+        "立夏" to "Beginning of Summer", "小满" to "Grain Buds",
+        "芒种" to "Grain in Ear", "夏至" to "Summer Solstice",
+        "小暑" to "Minor Heat", "大暑" to "Major Heat",
+        "立秋" to "Beginning of Autumn", "处暑" to "End of Heat",
+        "白露" to "White Dew", "秋分" to "Autumn Equinox",
+        "寒露" to "Cold Dew", "霜降" to "Frost's Descent",
+        "立冬" to "Beginning of Winter", "小雪" to "Minor Snow",
+        "大雪" to "Major Snow", "冬至" to "Winter Solstice"
     )
 
     /** 按语言返回节日名：英文环境取映射，其余（含繁中）沿用原名。 */
