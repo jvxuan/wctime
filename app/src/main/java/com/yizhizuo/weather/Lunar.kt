@@ -110,6 +110,46 @@ object Lunar {
     fun solarFestival(month: Int, day: Int): String =
         SOLAR_FESTIVALS["%02d-%02d".format(month, day)] ?: ""
 
+    /** 节气（目前精确计算冬至）；冬至按北京时间落在 12/21 或 12/22。 */
+    fun solarTerm(year: Int, month: Int, day: Int): String {
+        if (month == 12 && day == winterSolsticeDay(year)) return "冬至"
+        return ""
+    }
+
+    private val solsticeDayCache = HashMap<Int, Int>()
+
+    private fun winterSolsticeDay(year: Int): Int {
+        solsticeDayCache[year]?.let { return it }
+        // 冬至太阳视黄经为 270°；在 UTC 12/20–12/23 区间二分求解，再转北京时间取日。
+        var lo = utcMillis(year, 12, 20)
+        var hi = utcMillis(year, 12, 23)
+        repeat(70) {
+            val mid = (lo + hi) / 2
+            if (sunLongitude(mid) < 270.0) lo = mid else hi = mid
+        }
+        val c = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+        c.timeInMillis = (lo + hi) / 2 + 8 * 3600_000L
+        val d = c.get(Calendar.DAY_OF_MONTH)
+        solsticeDayCache[year] = d
+        return d
+    }
+
+    /** 给定毫秒时刻的太阳视黄经（低精度天文公式，精度足以判定节气日期）。 */
+    private fun sunLongitude(ms: Long): Double {
+        val jd = ms / 86400000.0 + 2440587.5
+        val t = (jd - 2451545.0) / 36525.0
+        val l0 = (280.46646 + t * (36000.76983 + 0.0003032 * t)) % 360.0
+        val m = 357.52911 + t * (35999.05029 - 0.0001537 * t)
+        val mr = Math.toRadians(m)
+        val c = (Math.sin(mr) * (1.914602 - t * (0.004817 + 0.000014 * t))
+            + Math.sin(2 * mr) * (0.019993 - 0.000101 * t)
+            + Math.sin(3 * mr) * 0.000289)
+        val omega = Math.toRadians(125.04 - 1934.136 * t)
+        var lon = (l0 + c - 0.00569 - 0.00478 * Math.sin(omega)) % 360.0
+        if (lon < 0) lon += 360.0
+        return lon
+    }
+
     /** 农历节日；含除夕（腊月最后一天）。 */
     fun lunarFestival(l: LunarDate): String {
         if (l.isLeap) return ""
@@ -152,7 +192,8 @@ object Lunar {
         "中秋" to "Mid-Autumn Festival",
         "重阳" to "Double Ninth Festival",
         "腊八" to "Laba Festival",
-        "除夕" to "Chinese New Year's Eve"
+        "除夕" to "Chinese New Year's Eve",
+        "冬至" to "Winter Solstice"
     )
 
     /** 按语言返回节日名：英文环境取映射，其余（含繁中）沿用原名。 */

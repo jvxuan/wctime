@@ -124,16 +124,21 @@ class CalController(
             val lunar = Lunar.solar2lunar(
                 cell.cal.get(Calendar.YEAR), cell.cal.get(Calendar.MONTH) + 1, cell.cal.get(Calendar.DAY_OF_MONTH)
             )
-            val solarFest = Lunar.solarFestival(cell.cal.get(Calendar.MONTH) + 1, cell.cal.get(Calendar.DAY_OF_MONTH))
+            val gy = cell.cal.get(Calendar.YEAR)
+            val gm = cell.cal.get(Calendar.MONTH) + 1
+            val gd = cell.cal.get(Calendar.DAY_OF_MONTH)
+            val solarFest = Lunar.solarFestival(gm, gd)
             val lunarFest = Lunar.lunarFestival(lunar)
+            val term = Lunar.solarTerm(gy, gm, gd)
 
             val sub = when {
                 evts.isNotEmpty() -> evts[0].title
                 solarFest.isNotEmpty() -> Lunar.festLabel(solarFest, en)
                 lunarFest.isNotEmpty() -> Lunar.festLabel(lunarFest, en)
+                term.isNotEmpty() -> Lunar.festLabel(term, en)
                 else -> Lunar.cellLabel(lunar)
             }
-            val important = evts.isNotEmpty() || solarFest.isNotEmpty() || lunarFest.isNotEmpty()
+            val important = evts.isNotEmpty() || solarFest.isNotEmpty() || lunarFest.isNotEmpty() || term.isNotEmpty()
 
             val isToday = key == today
             val isSel = key == selectedKey
@@ -233,7 +238,12 @@ class CalController(
 
         val solarFest = Lunar.solarFestival(m, d)
         val lunarFest = Lunar.lunarFestival(lunar)
-        val festZh = if (solarFest.isNotEmpty()) solarFest else lunarFest
+        val term = Lunar.solarTerm(y, m, d)
+        val festZh = when {
+            solarFest.isNotEmpty() -> solarFest
+            lunarFest.isNotEmpty() -> lunarFest
+            else -> term
+        }
         val fest = Lunar.festLabel(festZh, en)
         val evts = eventsOnDate(pd)
 
@@ -251,7 +261,11 @@ class CalController(
         detail.addView(titleBox)
 
         if (fest.isNotEmpty()) {
-            val festType = if (solarFest.isNotEmpty()) R.string.ev_solar else R.string.ev_lunar
+            val festType = when {
+                solarFest.isNotEmpty() -> R.string.ev_solar
+                lunarFest.isNotEmpty() -> R.string.ev_lunar
+                else -> R.string.ev_term
+            }
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
